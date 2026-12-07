@@ -21,6 +21,7 @@ The previous installers are kept available here. Each link downloads the origina
 
 | Version | Download EXE | Release page |
 |---|---|---|
+| 1.2.0 | [Voxel-Studio-Setup-1.2.0.exe](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/download/desktop-v1.2.0/Voxel-Studio-Setup-1.2.0.exe) | [v1.2.0 release](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/tag/desktop-v1.2.0) |
 | 1.1.1 | [Voxel-Studio-Setup-1.1.1.exe](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/download/desktop-v1.1.1/Voxel-Studio-Setup-1.1.1.exe) | [v1.1.1 release](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/tag/desktop-v1.1.1) |
 | 1.1.0 | [Voxel-Studio-Setup-1.1.0.exe](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/download/desktop-v1.1.0/Voxel-Studio-Setup-1.1.0.exe) | [v1.1.0 release](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/tag/desktop-v1.1.0) |
 | 1.0.9 | [Voxel-Studio-Setup-1.0.9.exe](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/download/desktop-v1.0.9/Voxel-Studio-Setup-1.0.9.exe) | [v1.0.9 release](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/tag/desktop-v1.0.9) |
@@ -46,11 +47,12 @@ The Windows installer is built from this repository by `.github/workflows/deskto
 
 The separate **Minecraft Type** and **Minecraft Version** controls let you choose the Java or Bedrock version your resource pack is being prepared for. The selector is populated from version archives and includes stable releases plus available snapshots, pre-releases, and Bedrock previews.
 
-- **Java Edition:** version-specific vanilla texture archives from **1.6.4 onward**, including historical releases and available snapshots/pre-releases. The selected branch supplies that version's texture files. Its resource-pack format is read from that version's metadata when available, with compatibility values for older releases.
+- **Java Edition:** every archived branch with individual vanilla texture images from **1.6.1 onward**, including historical releases and available snapshots and pre-releases. The selected branch supplies that version's texture files. Its resource-pack format is read from that version's metadata when available, with compatibility values for older releases. Versions before 1.6.1 use legacy texture atlases rather than separate PNGs and are not supported by the individual-texture editor.
 - **Bedrock Edition:** Mojang sample-pack releases and previews, plus archived stable/beta sample packs back to the **1.16.x** content line. The selected sample pack supplies its own texture files and minimum engine version for the exported manifest.
+- **Find any archived version quickly:** the version search filters the complete source lists. You can also type an exact branch/tag ID and use **Load ID**; Voxel Studio checks that source archive and only adds it to the selector if usable texture images are found.
 - The bundled first-load libraries are Java **26.3** and Bedrock sample pack **1.26.60.5** (the 26.63 content line). Other versions are downloaded when selected, then cached for the current session.
 
-Older archive entries are based on the versions actually available in the linked source repositories; versions that were never archived there, or versions from before the standalone texture archive begins, cannot be selected. For historical versions, the Blocks and Items tabs are organised from that version's individual texture files, while the current bundled libraries also include the editor's richer block/item registry mappings.
+Version choices are drawn from the actual upstream archives, not generated compatibility guesses. Java's individual-PNG archive begins at 1.6.1; older Java versions use combined atlas textures that this editor cannot split into per-block images. The archived Bedrock sample-pack history begins in the 1.16.x content line. An exact ID that has no matching upstream texture archive will show an error instead of exporting a pack for the wrong version. For historical versions, the Blocks and Items tabs are organised from that version's individual texture files, while the current bundled libraries also include the editor's richer block/item registry mappings.
 
 ## Editor features
 

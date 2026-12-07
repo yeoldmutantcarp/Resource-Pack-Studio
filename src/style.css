@@ -141,3 +141,5 @@ button:hover,button.active,.chosen{border-color:#53e8db!important;color:#a9fff6!
 .right label select{display:block}
 
 .version-help{display:block;color:#91a0ac;font-size:9px;line-height:1.45;margin-top:-7px}.version-error{display:block;color:#f0bb7a;font-size:9px;line-height:1.4;margin-top:4px}
+
+.version-search-row{display:flex;gap:6px;align-items:center;margin:5px 0 10px}.right .version-search-row input{flex:1;min-width:0;margin:0}.version-search-row button{padding:9px 10px;font-size:10px;white-space:nowrap}
