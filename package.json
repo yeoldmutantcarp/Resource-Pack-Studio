@@ -1,15 +1,16 @@
 {
   "name": "resource-pack-studio",
   "private": true,
-  "version": "1.0.7",
+  "version": "1.0.8",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "build:desktop": "vite build --base=./",
     "preview": "vite preview",
-    "desktop": "npm run build:desktop && electron .",
-    "desktop:pack": "npm run build:desktop && electron-builder --win nsis --x64 --publish never"
+    "desktop": "npm run create-icon && npm run build:desktop && electron .",
+    "desktop:pack": "npm run create-icon && npm run build:desktop && electron-builder --win nsis --x64 --publish never",
+    "create-icon": "node electron/create-icon.cjs"
   },
   "dependencies": {
     "jszip": "^3.10.1",
@@ -56,5 +57,13 @@
       "shortcutName": "Voxel Studio"
     },
     "artifactName": "Voxel-Studio-Setup-${version}.${ext}"
+  },
+  "win": {
+    "icon": "electron/icon.ico"
+  },
+  "nsis": {
+    "installerIcon": "electron/icon.ico",
+    "uninstallerIcon": "electron/icon.ico",
+    "installerHeaderIcon": "electron/icon.ico"
   }
 }

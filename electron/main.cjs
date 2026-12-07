@@ -26,6 +26,7 @@ function createWindow() {
     autoHideMenuBar: true,
     backgroundColor: '#090f1d',
     title: 'Voxel Studio',
+    icon: path.join(__dirname, 'icon.ico'),
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
