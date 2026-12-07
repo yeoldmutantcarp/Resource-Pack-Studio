@@ -56,6 +56,7 @@ The browser contains Blocks, Items, Block textures, Item textures, Entity textur
 - PNG/WebP import with original image dimensions, PNG export, separate **Open Colour Picker** button and pop-up, the always-visible drawing-colour strip, the right-hand Colour Palette sidebar, quick swatches, editable HEX value, and live preview.
 - Automatic session recovery using IndexedDB, with legacy autosave migration; manually saved projects remain available in My projects.
 - **New Project** saves the project currently open to My projects before starting a separate, clean workspace, so switching projects does not overwrite the previous one.
+- Minecraft Type (Bedrock/Java) and Minecraft Version are selected in separate controls. The bundled catalogs currently support Bedrock 26.63 and Java 26.3.
 - Java ZIP and Bedrock MCPACK export with edition-specific resource paths and metadata.
 
 ## Run locally
