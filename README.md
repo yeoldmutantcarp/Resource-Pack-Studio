@@ -15,6 +15,25 @@ This production deployment is currently built from the repository source. It is 
 
 Or visit the [latest release page](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/latest).
 
+## Older Windows EXE versions
+
+The previous installers are kept available here. Each link downloads the original 64-bit Windows installer; the release-page link includes that version's notes.
+
+| Version | Download EXE | Release page |
+|---|---|---|
+| 1.0.9 | [Voxel-Studio-Setup-1.0.9.exe](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/download/desktop-v1.0.9/Voxel-Studio-Setup-1.0.9.exe) | [v1.0.9 release](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/tag/desktop-v1.0.9) |
+| 1.0.8 | [Voxel-Studio-Setup-1.0.8.exe](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/download/desktop-v1.0.8/Voxel-Studio-Setup-1.0.8.exe) | [v1.0.8 release](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/tag/desktop-v1.0.8) |
+| 1.0.7 | [Voxel-Studio-Setup-1.0.7.exe](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/download/desktop-v1.0.7/Voxel-Studio-Setup-1.0.7.exe) | [v1.0.7 release](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/tag/desktop-v1.0.7) |
+| 1.0.6 | [Voxel-Studio-Setup-1.0.6.exe](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/download/desktop-v1.0.6/Voxel-Studio-Setup-1.0.6.exe) | [v1.0.6 release](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/tag/desktop-v1.0.6) |
+| 1.0.5 | [Voxel-Studio-Setup-1.0.5.exe](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/download/desktop-v1.0.5/Voxel-Studio-Setup-1.0.5.exe) | [v1.0.5 release](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/tag/desktop-v1.0.5) |
+| 1.0.4 | [Voxel-Studio-Setup-1.0.4.exe](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/download/desktop-v1.0.4/Voxel-Studio-Setup-1.0.4.exe) | [v1.0.4 release](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/tag/desktop-v1.0.4) |
+| 1.0.3 | [Voxel-Studio-Setup-1.0.3.exe](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/download/desktop-v1.0.3/Voxel-Studio-Setup-1.0.3.exe) | [v1.0.3 release](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/tag/desktop-v1.0.3) |
+| 1.0.2 | [Voxel-Studio-Setup-1.0.2.exe](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/download/desktop-v1.0.2/Voxel-Studio-Setup-1.0.2.exe) | [v1.0.2 release](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/tag/desktop-v1.0.2) |
+| 1.0.1 | [Voxel-Studio-Setup-1.0.1.exe](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/download/desktop-v1.0.1/Voxel-Studio-Setup-1.0.1.exe) | [v1.0.1 release](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/tag/desktop-v1.0.1) |
+| 1.0.0 | [Voxel-Studio-Setup-1.0.0.exe](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/download/desktop-v1.0.0/Voxel-Studio-Setup-1.0.0.exe) | [v1.0.0 release](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/tag/desktop-v1.0.0) |
+
+Older installers may not include features, fixes, or compatibility updates from the latest version. Use the latest release unless you specifically need an earlier build.
+
 The desktop edition opens Voxel Studio in its own Windows application window. Run the installer, follow the setup prompts, then launch **Voxel Studio** from the Start Menu or desktop shortcut. It is built for 64-bit Windows.
 
 The app keeps projects in its local application storage. An internet connection is required to download the upstream vanilla texture images. The installer is currently unsigned, so Windows may show a security warning before first launch.
