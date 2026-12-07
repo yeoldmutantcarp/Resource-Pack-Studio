@@ -1,9 +1,60 @@
 {
-  "name":"resource-pack-studio",
-  "private":true,
-  "version":"1.0.0",
-  "type":"module",
-  "scripts":{"dev":"vite","build":"vite build","preview":"vite preview"},
-  "dependencies":{"jszip":"^3.10.1","lucide-react":"^0.468.0","react":"^18.3.1","react-dom":"^18.3.1"},
-  "devDependencies":{"@vitejs/plugin-react":"^4.3.4","vite":"^6.0.0"}
+  "name": "resource-pack-studio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:desktop": "vite build --base=./",
+    "preview": "vite preview",
+    "desktop": "npm run build:desktop && electron .",
+    "desktop:pack": "npm run build:desktop && electron-builder --win nsis --x64 --publish never"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.0.0",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.1"
+  },
+  "description": "Voxel Studio — Minecraft resource-pack and pixel-texture editor for Java and Bedrock",
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "com.yeoldmutantcarp.voxelstudio",
+    "productName": "Voxel Studio",
+    "asar": true,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Voxel Studio"
+    },
+    "artifactName": "Voxel-Studio-Setup-${version}.${ext}"
+  }
 }
