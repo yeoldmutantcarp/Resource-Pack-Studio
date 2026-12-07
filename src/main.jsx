@@ -179,11 +179,16 @@ function App(){
   restore();
   return()=>{cancelled=true}
  },[]);
- useEffect(()=>{if(autosaveReady)persistAutosave()},[autosaveReady,active,edition,packName,description,author,category,edits,width,height]);
+ useEffect(()=>{if(autosaveReady)persistAutosave()},[autosaveReady,active,edition,packName,description,author,category,width,height]);
  useEffect(()=>{
   const saveBeforeExit=()=>{
    if(!autosaveReadyRef.current)return;
-   updateEdits(assetRef.current,pixelsRef.current,widthRef.current,heightRef.current);
+   if(drawing.current){
+    drawing.current=false;
+    updateEdits(assetRef.current,pixelsRef.current,widthRef.current,heightRef.current);
+   }else{
+    persistAutosave(editsRef.current,assetRef.current);
+   }
   };
   window.addEventListener('pagehide',saveBeforeExit);
   return()=>window.removeEventListener('pagehide',saveBeforeExit)
