@@ -79,7 +79,7 @@ function makeDib(size, pixels) {
   }
   return dib;
 }
-const sizes = [64, 48, 32, 16], images = sizes.map(size => makeDib(size, downsample(size)));
+const sizes = [256, 128, 64, 48, 32, 16], images = sizes.map(size => makeDib(size, downsample(size)));
 const header = Buffer.alloc(6 + sizes.length * 16);
 header.writeUInt16LE(0, 0); header.writeUInt16LE(1, 2); header.writeUInt16LE(sizes.length, 4);
 let imageOffset = header.length;
