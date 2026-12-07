@@ -11,7 +11,7 @@ This production deployment is currently built from the repository source. It is 
 
 ## Download the Windows desktop app
 
-**[Download Voxel Studio for Windows (.exe)](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/latest/download/Voxel-Studio-Setup-1.0.0.exe)**
+**[Download Voxel Studio for Windows (.exe)](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/latest/download/Voxel-Studio-Setup-1.0.1.exe)**
 
 Or visit the [latest release page](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/latest).
 
@@ -34,7 +34,7 @@ The browser contains Blocks, Items, Block textures, Item textures, Entity textur
 
 - 15 tools: pencil, brush, eraser, fill bucket, eyedropper, line, rectangle, filled rectangle, ellipse, filled ellipse, spray, brighten, darken, replace colour, and pixel noise.
 - Brush sizing, undo/redo, horizontal and vertical flip, grid, zoom, and 8×8 to 128×128 canvases.
-- PNG/WebP import, PNG export, custom palette, and live preview.
+- PNG/WebP import, PNG export, dedicated colour-picker button with quick swatches and editable HEX value, and live preview.
 - Browser-local project saving.
 - Java ZIP and Bedrock MCPACK export with edition-specific resource paths and metadata.
 
