@@ -8,6 +8,37 @@ const JAVA_RAW_BASE='https://raw.githubusercontent.com/InventivetalentDev/minecr
 const BEDROCK_RAW_BASE='https://raw.githubusercontent.com/Mojang/bedrock-samples/15701fa9c13923f12662984c32c124327e40e3d3/';
 const ASSET_CATEGORIES=['Blocks','Items','Block textures','Item textures','Entity textures','GUI','Particles','Environment','Other textures','All textures'];
 const fallbackColors=['#20252b','#555e66','#8b949b','#c3cbd0','#f4eee0','#9b4033','#d36b49','#efa35e','#e6cf79','#99b56a','#50764a','#4d9c88','#579dc7','#3f5f9e','#7557a6','#b17db8','#e3a7a6','#55372b','#936a4b','#d5b18b'];
+
+const AUTOSAVE_DB_NAME='voxel-studio-autosave';
+const AUTOSAVE_STORE_NAME='sessions';
+const AUTOSAVE_RECORD_KEY='latest';
+const LEGACY_AUTOSAVE_KEY='voxel-studio-autosave-v1';
+function openAutosaveDatabase(){
+ return new Promise((resolve,reject)=>{
+  if(typeof indexedDB==='undefined'){reject(new Error('IndexedDB is unavailable'));return}
+  const request=indexedDB.open(AUTOSAVE_DB_NAME,1);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(AUTOSAVE_STORE_NAME))db.createObjectStore(AUTOSAVE_STORE_NAME)};
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||new Error('Could not open autosave storage'));
+  request.onblocked=()=>reject(new Error('Autosave storage is blocked by another open app window'));
+ })
+}
+async function readAutosaveRecord(){
+ const db=await openAutosaveDatabase();
+ try{return await new Promise((resolve,reject)=>{
+  const tx=db.transaction(AUTOSAVE_STORE_NAME,'readonly'),request=tx.objectStore(AUTOSAVE_STORE_NAME).get(AUTOSAVE_RECORD_KEY);
+  let value=null;request.onsuccess=()=>{value=request.result||null};request.onerror=()=>reject(request.error||new Error('Could not read autosave'));
+  tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error||new Error('Could not read autosave'));tx.onabort=()=>reject(tx.error||new Error('Autosave read was interrupted'));
+ })}finally{db.close()}
+}
+async function writeAutosaveRecord(record){
+ const db=await openAutosaveDatabase();
+ try{return await new Promise((resolve,reject)=>{
+  const tx=db.transaction(AUTOSAVE_STORE_NAME,'readwrite');
+  tx.objectStore(AUTOSAVE_STORE_NAME).put(record,AUTOSAVE_RECORD_KEY);
+  tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error||new Error('Could not write autosave'));tx.onabort=()=>reject(tx.error||new Error('Autosave write was interrupted'));
+ })}finally{db.close()}
+}
 const keyFor=a=>(a.edition||'')+':'+a.category+':'+a.id+':'+(a.path||a.texturePaths?.[0]||'');
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const fallbackPixels=(name,width,height=width)=>Array.from({length:width*height},()=>'#ffffff00');
@@ -78,8 +109,8 @@ function App(){
  const [width,setWidth]=useState(16),[height,setHeight]=useState(16),[pixels,setPixels]=useState(fallbackPixels('grass_block',16)),[color,setColor]=useState('#6f9b43'),[tool,setTool]=useState('pencil'),[brushSize,setBrushSize]=useState(1),[grid,setGrid]=useState(true),[zoom,setZoom]=useState(24),[colorPanelOpen,setColorPanelOpen]=useState(false),[hexDraft,setHexDraft]=useState('#6F9B43');
  const [history,setHistory]=useState([]),[future,setFuture]=useState([]),[projects,setProjects]=useState([]),[page,setPage]=useState('editor');
  const [packName,setPackName]=useState('My Resource Pack'),[description,setDescription]=useState('A custom Minecraft resource pack.'),[author,setAuthor]=useState('Creator'),[edition,setEdition]=useState('bedrock'),[notice,setNotice]=useState('');
- const [edits,setEdits]=useState({}),[activeLoaded,setActiveLoaded]=useState(false),[autosaveReady,setAutosaveReady]=useState(false);
- const canvas=useRef(null),file=useRef(null),colorPickerAnchor=useRef(null),drawing=useRef(false),strokeStart=useRef(null),strokeBase=useRef(null),pixelsRef=useRef(pixels),editsRef=useRef({}),assetRef=useRef(active),widthRef=useRef(width),heightRef=useRef(height),autosaveRestored=useRef(false),autosaveReadyRef=useRef(false),loadToken=useRef(0),historyRef=useRef([]),futureRef=useRef([]),historyByAsset=useRef({}),futureByAsset=useRef({});
+ const [edits,setEdits]=useState({}),[activeLoaded,setActiveLoaded]=useState(false),[autosaveReady,setAutosaveReady]=useState(false),[autosaveStatus,setAutosaveStatus]=useState('Loading saved work…');
+ const canvas=useRef(null),file=useRef(null),colorPickerAnchor=useRef(null),drawing=useRef(false),strokeStart=useRef(null),strokeBase=useRef(null),pixelsRef=useRef(pixels),editsRef=useRef({}),assetRef=useRef(active),widthRef=useRef(width),heightRef=useRef(height),autosaveRestored=useRef(false),autosaveReadyRef=useRef(false),autosaveWriteQueue=useRef(Promise.resolve()),loadToken=useRef(0),historyRef=useRef([]),futureRef=useRef([]),historyByAsset=useRef({}),futureByAsset=useRef({});
  const library=catalog[edition]||null;
  const currentCategoryAssets=library?.[category]||[];
  const filtered=useMemo(()=>currentCategoryAssets.filter(a=>a.id.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>a.id.localeCompare(b.id)),[currentCategoryAssets,query]);
@@ -90,10 +121,73 @@ function App(){
  function switchActiveAsset(next){const oldKey=keyFor(assetRef.current);historyByAsset.current[oldKey]=historyRef.current;futureByAsset.current[oldKey]=futureRef.current;assetRef.current=next;const nextKey=keyFor(next);const nextHistory=historyByAsset.current[nextKey]||[];const nextFuture=futureByAsset.current[nextKey]||[];historyRef.current=nextHistory;futureRef.current=nextFuture;setHistory(nextHistory);setFuture(nextFuture);setActive(next)}
  function clearAllHistory(){historyByAsset.current={};futureByAsset.current={};historyRef.current=[];futureRef.current=[];setHistory([]);setFuture([])}
  function pushHistory(){commitHistory([...historyRef.current,{pixels:[...pixelsRef.current],width:widthRef.current,height:heightRef.current,size:widthRef.current}]);commitFuture([])}
- function persistAutosave(nextEdits=editsRef.current,nextActive=assetRef.current){if(!autosaveReadyRef.current)return;try{localStorage.setItem('voxel-studio-autosave-v1',JSON.stringify({version:1,packName,edition,description,author,category,active:nextActive,width:widthRef.current,height:heightRef.current,edits:nextEdits,updatedAt:Date.now()}))}catch{setNotice('Autosave could not complete because browser storage is full. Export your resource pack ZIP to keep a backup.')}}
-  function updateEdits(a,px=pixelsRef.current,w=widthRef.current,h=heightRef.current){const next={...editsRef.current,[keyFor(a)]:{pixels:[...px],width:w,height:h,size:w,asset:a}};editsRef.current=next;setEdits(next);persistAutosave(next,a)}
- useEffect(()=>{try{setProjects(JSON.parse(localStorage.getItem('voxel-projects')||'[]'))}catch{setProjects([])}try{const raw=localStorage.getItem('voxel-studio-autosave-v1');if(raw){const saved=JSON.parse(raw);if(saved?.version===1&&saved.edits&&typeof saved.edits==='object'){editsRef.current=saved.edits;setEdits(saved.edits);if(saved.packName)setPackName(saved.packName);if(saved.edition==='java'||saved.edition==='bedrock')setEdition(saved.edition);if(saved.category)setCategory(saved.category);if(saved.description!==undefined)setDescription(saved.description);if(saved.author!==undefined)setAuthor(saved.author);if(saved.active?.id){assetRef.current=saved.active;setActive(saved.active);autosaveRestored.current=true}const restoredWidth=Math.max(1,Math.min(2048,Number(saved.width)||16)),restoredHeight=Math.max(1,Math.min(2048,Number(saved.height)||restoredWidth));widthRef.current=restoredWidth;heightRef.current=restoredHeight;setWidth(restoredWidth);setHeight(restoredHeight)}}}catch{setNotice('Your previous autosave could not be read. Your manually saved projects are still available.')}autosaveReadyRef.current=true;setAutosaveReady(true)},[]);
-  useEffect(()=>{if(autosaveReady)persistAutosave()},[autosaveReady,active,edition,packName,description,author,category,edits,width,height]);
+ 
+ function persistAutosave(nextEdits=editsRef.current,nextActive=assetRef.current){
+  if(!autosaveReadyRef.current)return Promise.resolve(false);
+  const record={version:2,packName,edition,description,author,category,active:nextActive,width:widthRef.current,height:heightRef.current,edits:nextEdits,updatedAt:Date.now()};
+  setAutosaveStatus('Saving…');
+  const pending=autosaveWriteQueue.current.catch(()=>{}).then(async()=>{
+   try{
+    await writeAutosaveRecord(record);
+    try{localStorage.removeItem(LEGACY_AUTOSAVE_KEY)}catch{}
+   }catch(databaseError){
+    localStorage.setItem(LEGACY_AUTOSAVE_KEY,JSON.stringify(record));
+   }
+   return true;
+  });
+  autosaveWriteQueue.current=pending;
+  pending.then(()=>setAutosaveStatus('Saved')).catch(error=>{
+   setAutosaveStatus('Save failed');
+   setNotice('Autosave failed: '+(error?.message||'browser storage is unavailable')+'. Export your resource pack ZIP to keep a backup.');
+  });
+  return pending;
+ }
+ function updateEdits(a,px=pixelsRef.current,w=widthRef.current,h=heightRef.current){
+  const next={...editsRef.current,[keyFor(a)]:{pixels:[...px],width:w,height:h,size:w,asset:a}};
+  editsRef.current=next;setEdits(next);persistAutosave(next,a)
+ }
+ useEffect(()=>{
+  let cancelled=false;
+  const restore=async()=>{
+   try{
+    try{setProjects(JSON.parse(localStorage.getItem('voxel-projects')||'[]'))}catch{setProjects([])}
+    let databaseSave=null,legacySave=null;
+    try{databaseSave=await readAutosaveRecord()}catch{}
+    try{const raw=localStorage.getItem(LEGACY_AUTOSAVE_KEY);if(raw)legacySave=JSON.parse(raw)}catch{}
+    const saved=[databaseSave,legacySave].filter(Boolean).sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0))[0]||null;
+    if(saved?.edits&&typeof saved.edits==='object'){
+     editsRef.current=saved.edits;setEdits(saved.edits);
+     if(saved.packName)setPackName(saved.packName);
+     if(saved.edition==='java'||saved.edition==='bedrock')setEdition(saved.edition);
+     if(saved.category)setCategory(saved.category);
+     if(saved.description!==undefined)setDescription(saved.description);
+     if(saved.author!==undefined)setAuthor(saved.author);
+     if(saved.active?.id){assetRef.current=saved.active;setActive(saved.active);autosaveRestored.current=true}
+     const restoredWidth=Math.max(1,Math.min(2048,Number(saved.width)||16));
+     const restoredHeight=Math.max(1,Math.min(2048,Number(saved.height)||restoredWidth));
+     widthRef.current=restoredWidth;heightRef.current=restoredHeight;
+     setWidth(restoredWidth);setHeight(restoredHeight);
+     if(legacySave&&(legacySave.updatedAt||0)>=(databaseSave?.updatedAt||0)){
+      try{await writeAutosaveRecord({...saved,version:2});localStorage.removeItem(LEGACY_AUTOSAVE_KEY)}catch{}
+     }
+    }
+   }catch(error){
+    if(!cancelled)setNotice('Your last autosave could not be restored: '+(error?.message||'unknown storage error')+'. Your manually saved projects may still be available.')
+   }
+   if(!cancelled){autosaveReadyRef.current=true;setAutosaveReady(true);setAutosaveStatus('Autosave ready')}
+  };
+  restore();
+  return()=>{cancelled=true}
+ },[]);
+ useEffect(()=>{if(autosaveReady)persistAutosave()},[autosaveReady,active,edition,packName,description,author,category,edits,width,height]);
+ useEffect(()=>{
+  const saveBeforeExit=()=>{
+   if(!autosaveReadyRef.current)return;
+   updateEdits(assetRef.current,pixelsRef.current,widthRef.current,heightRef.current);
+  };
+  window.addEventListener('pagehide',saveBeforeExit);
+  return()=>window.removeEventListener('pagehide',saveBeforeExit)
+ },[packName,edition,description,author,category]);
  useEffect(()=>setHexDraft(color.slice(0,7).toUpperCase()),[color]);
  useEffect(()=>{if(!colorPanelOpen)return;const onPointerDown=e=>{if(!colorPickerAnchor.current?.contains(e.target))setColorPanelOpen(false)};const onKeyDown=e=>{if(e.key==='Escape')setColorPanelOpen(false)};document.addEventListener('pointerdown',onPointerDown);window.addEventListener('keydown',onKeyDown);return()=>{document.removeEventListener('pointerdown',onPointerDown);window.removeEventListener('keydown',onKeyDown)}},[colorPanelOpen]);
  useEffect(()=>{try{localStorage.setItem('voxel-projects',JSON.stringify(projects))}catch{setNotice('Storage is full. Export your project ZIP to keep a backup.') }},[projects]);
@@ -161,8 +255,8 @@ function App(){
    <div className="scene-cube cube-one"/><div className="scene-cube cube-two"/><div className="scene-cube cube-three"/>
   </div>
  </section>
- {page==='editor'&&<><div className="projectbar"><b>WORKSPACE /</b><input value={packName} onChange={e=>setPackName(e.target.value)}/><div className="color-picker-anchor" ref={colorPickerAnchor}><button type="button" className={"color-launcher "+(colorPanelOpen?"active":"")} onClick={()=>setColorPanelOpen(v=>!v)} aria-expanded={colorPanelOpen} aria-controls="drawing-colour-popover" title="Open drawing colour picker"><Palette/><span>Open Colour Picker</span><i className="color-chip" style={{backgroundColor:color.slice(0,7)}}/><small>{color.slice(0,7).toUpperCase()}</small></button>{colorPanelOpen&&<section className="color-popover" id="drawing-colour-popover" aria-label="Drawing colour picker"><div className="color-popover-head"><div><b>DRAWING COLOUR</b><small>Choose the colour for your next stroke</small></div><button type="button" className="picker-close" onClick={()=>setColorPanelOpen(false)} aria-label="Close colour picker">×</button></div><label className="picker-color-row"><span>Choose colour</span><input type="color" className="picker-color-input" aria-label="Choose drawing colour" value={color.slice(0,7)} onChange={e=>setColor(e.target.value)}/></label><label className="picker-hex-row"><span>HEX</span><input type="text" value={hexDraft} maxLength={7} spellCheck="false" onChange={e=>{const value=e.target.value.toUpperCase();setHexDraft(value);if(/^#[0-9A-F]{6}$/.test(value))setColor(value.toLowerCase())}} onBlur={()=>setHexDraft(color.slice(0,7).toUpperCase())} aria-label="Hex colour value"/></label><div className="picker-swatches" aria-label="Quick colour swatches">{fallbackColors.map(c=><button type="button" key={c} className={"picker-swatch "+(color.slice(0,7).toLowerCase()===c.toLowerCase()?"selected":"")} style={{"--swatch":c}} onClick={()=>setColor(c)} title={"Use "+c} aria-label={"Use colour "+c}/>)}</div><button type="button" className="pipette-action" onClick={()=>{setTool("picker");setColorPanelOpen(false)}}><Pipette/> Sample colour from texture</button></section>}</div><button onClick={undo} disabled={!history.length} title={"Undo "+history.length+" previous actions (Ctrl+Z)"}><Undo2/> Undo {history.length>0&&<small className="history-count">{history.length}</small>} <kbd>Ctrl Z</kbd></button><button onClick={redo} disabled={!future.length} title={"Redo "+future.length+" actions (Ctrl+Y or Ctrl+Shift+Z)"}><Redo2/> Redo {future.length>0&&<small className="history-count">{future.length}</small>} <kbd>Ctrl Y</kbd></button><button onClick={()=>file.current.click()}><Upload/> Import PNG</button><input ref={file} hidden type="file" accept="image/png,image/webp" onChange={e=>{importFile(e.target.files[0]);e.target.value=''}}/><button onClick={save}><Save/> Save</button></div>
- <main><aside className="assets"><div className="aside-title"><h3>Vanilla assets</h3><span>{edition==='java'?'JAVA 26.3':'BEDROCK 26.63'}</span></div><div className="searchbox"><Search/><input placeholder="Search blocks, items, and textures..." value={query} onChange={e=>setQuery(e.target.value)}/></div><div className="tabs">{ASSET_CATEGORIES.map(c=><button key={c} className={category===c?'active':''} onClick={()=>setCategory(c)}>{c}{library&&c==='Blocks'?' · '+library.Blocks.length:c==='Items'&&library?' · '+library.Items.length:c==='All textures'&&library?' · '+library.textureCount:''}</button>)}</div>{catalogError&&<p className="warning">{catalogError}</p>}{!catalogReady&&<p className="muted">Loading Java 26.3 and Bedrock 26.63 vanilla libraries…</p>}<div className="assetlist">{filtered.map(a=><button key={keyFor(a)} className={'asset-card '+(active.id===a.id&&active.category===category&&active.path===a.path?'chosen':'')} onClick={()=>chooseAsset(a)}><img loading="lazy" src={thumbnailUrl(a)||undefined} onError={async e=>{const img=e.currentTarget;if(/\.tga$/i.test(a.path||'')&&!img.dataset.tgaTried){img.dataset.tgaTried='1';try{img.src=await tgaToDataUrl(thumbnailUrl(a))}catch{img.style.opacity='.12'}}else img.style.opacity='.12'}}/><span>{a.id.replaceAll('_',' ')}</span></button>)}</div><div className="asset-foot">Showing {filtered.length.toLocaleString()} of {currentCategoryAssets.length.toLocaleString()} {category.toLowerCase()}</div></aside>
+ {page==='editor'&&<><div className="projectbar"><b>WORKSPACE /</b><input value={packName} onChange={e=>setPackName(e.target.value)}/><span className={"autosave-status "+(autosaveStatus==="Saved"?"is-saved":autosaveStatus==="Save failed"?"is-error":"")} role="status" aria-live="polite">{autosaveStatus}</span><div className="color-picker-anchor" ref={colorPickerAnchor}><button type="button" className={"color-launcher "+(colorPanelOpen?"active":"")} onClick={()=>setColorPanelOpen(v=>!v)} aria-expanded={colorPanelOpen} aria-controls="drawing-colour-popover" title="Open drawing colour picker"><Palette/><span>Open Colour Picker</span><i className="color-chip" style={{backgroundColor:color.slice(0,7)}}/><small>{color.slice(0,7).toUpperCase()}</small></button>{colorPanelOpen&&<section className="color-popover" id="drawing-colour-popover" aria-label="Drawing colour picker"><div className="color-popover-head"><div><b>DRAWING COLOUR</b><small>Choose the colour for your next stroke</small></div><button type="button" className="picker-close" onClick={()=>setColorPanelOpen(false)} aria-label="Close colour picker">×</button></div><label className="picker-color-row"><span>Choose colour</span><input type="color" className="picker-color-input" aria-label="Choose drawing colour" value={color.slice(0,7)} onChange={e=>setColor(e.target.value)}/></label><label className="picker-hex-row"><span>HEX</span><input type="text" value={hexDraft} maxLength={7} spellCheck="false" onChange={e=>{const value=e.target.value.toUpperCase();setHexDraft(value);if(/^#[0-9A-F]{6}$/.test(value))setColor(value.toLowerCase())}} onBlur={()=>setHexDraft(color.slice(0,7).toUpperCase())} aria-label="Hex colour value"/></label><div className="picker-swatches" aria-label="Quick colour swatches">{fallbackColors.map(c=><button type="button" key={c} className={"picker-swatch "+(color.slice(0,7).toLowerCase()===c.toLowerCase()?"selected":"")} style={{"--swatch":c}} onClick={()=>setColor(c)} title={"Use "+c} aria-label={"Use colour "+c}/>)}</div><button type="button" className="pipette-action" onClick={()=>{setTool("picker");setColorPanelOpen(false)}}><Pipette/> Sample colour from texture</button></section>}</div><button onClick={undo} disabled={!history.length} title={"Undo "+history.length+" previous actions (Ctrl+Z)"}><Undo2/> Undo {history.length>0&&<small className="history-count">{history.length}</small>} <kbd>Ctrl Z</kbd></button><button onClick={redo} disabled={!future.length} title={"Redo "+future.length+" actions (Ctrl+Y or Ctrl+Shift+Z)"}><Redo2/> Redo {future.length>0&&<small className="history-count">{future.length}</small>} <kbd>Ctrl Y</kbd></button><button onClick={()=>file.current.click()}><Upload/> Import PNG</button><input ref={file} hidden type="file" accept="image/png,image/webp" onChange={e=>{importFile(e.target.files[0]);e.target.value=''}}/><button onClick={save}><Save/> Save</button></div>
+ <main><aside className="assets"><div className="aside-title"><h3>Vanilla assets</h3><span>{edition==='java'?'JAVA 26.3':'BEDROCK 26.63'}</span></div><div className="searchbox"><Search/><input placeholder="Search blocks, items, and textures..." value={query} onChange={e=>setQuery(e.target.value)}/></div><div className="tabs">{ASSET_CATEGORIES.map(c=><button key={c} className={category===c?'active':''} onClick={()=>setCategory(c)}>{c}{library&&c==='Blocks'?' · '+library.Blocks.length:c==='Items'&&library?' · '+library.Items.length:c==='All textures'&&library?' · '+library.textureCount:''}</button>)}</div>{catalogError&&<p className="warning">{catalogError}</p>}{!catalogReady&&<p className="muted">Loading Java 26.3 and Bedrock 26.63 vanilla libraries…</p>}<div className="assetlist">{filtered.map(a=><button key={keyFor(a)} className={'asset-card '+(active.id===a.id&&active.category===category&&active.path===a.path?'chosen':'')} onClick={()=>chooseAsset(a)}><img loading="lazy" src={thumbnailUrl(a)||undefined} onError={async e=>{const img=e.currentTarget;if(/\.tga$/i.test(a.path||'')&&!img.dataset.tgaTried){img.dataset.tgaTried='1';try{img.src=await tgaToDataUrl(thumbnailUrl(a))}catch{img.style.opacity='.12'}}else img.style.opacity='.12'}}/><span>{a.id.replaceAll('_',' ')}</span></button>)}</div><div className="asset-foot">Showing {filtered.length.toLocaleString()} of {currentCategoryAssets.length.toLocaleString()} {category.toLowerCase()}</div>{category==='Blocks'&&<p className="asset-component-note">Many blocks use multiple separate 2D textures. Choose a texture component in the right-hand panel; this editor edits one component at a time, not a complete 3D block model.</p>}</aside>
  <section className="workspace"><div className="workhead"><div><small>TEXTURE WORKSPACE · {active.category.toUpperCase()}</small><h1>{active.id.replaceAll('_',' ')} <em>{width} × {height} PNG</em></h1></div><div className="work-actions"><button onClick={()=>setGrid(!grid)} className={grid?'active':''}><Grid3X3/> Grid</button><button onClick={()=>setZoom(z=>Math.max(8,z-2))}>−</button><button onClick={()=>setZoom(z=>Math.min(48,z+2))}>＋</button></div></div><div className="canvasstage"><div className="canvas-wrap"><canvas ref={canvas} onPointerDown={startDraw} onPointerMove={moveDraw} onPointerUp={endDraw} onPointerCancel={endDraw}/></div></div><div className="tool-dock"><div className="color-control-bar"><div className="color-control-title"><Palette/><div><b>DRAW COLOUR</b><small>Current colour for your drawing tools</small></div></div><label className="active-color-field" title="Open the colour selector"><input type="color" aria-label="Choose drawing colour" value={color.slice(0,7)} onChange={e=>setColor(e.target.value)}/><span>{color.slice(0,7).toUpperCase()}</span><small>Change</small></label><div className="quick-colors" aria-label="Quick colour choices">{fallbackColors.slice(0,10).map(c=><button type="button" key={c} className={color.slice(0,7).toLowerCase()===c.toLowerCase()?"quick-color selected":"quick-color"} style={{"--swatch":c}} onClick={()=>setColor(c)} title={"Use "+c} aria-label={"Use colour "+c}/>)}</div><button type="button" className="canvas-picker-button" onClick={()=>setTool("picker")} title="Choose a colour directly from the texture"><Pipette/> Pick from canvas</button></div><div className="tool-grid">{toolsRow(toolsList)}</div><div className="tool-options"><label>Brush size <input type="range" min="1" max="8" value={brushSize} onChange={e=>setBrushSize(+e.target.value)}/><b>{brushSize}px</b></label><label>Canvas<select value={width===height?String(width):'original'} onChange={e=>{if(e.target.value!=='original')resizeCanvas(+e.target.value)}}>{width!==height&&<option value="original" disabled>{width} × {height} (original)</option>}{[8,16,32,64,128].map(n=><option key={n} value={n}>{n} × {n}</option>)}</select></label><button onClick={()=>transform('horizontal')} title="Flip the active texture horizontally"><FlipHorizontal/> Flip H</button><button onClick={()=>transform('vertical')} title="Flip the active texture vertically"><FlipVertical/> Flip V</button><button onClick={exportPng}><Download/> PNG</button></div></div></section>
  <aside className="right"><h3><Palette/> Colour palette</h3><div className="colour-pick"><input type="color" value={color.slice(0,7)} onChange={e=>setColor(e.target.value)} aria-label="Sidebar colour picker"/><span>{color.slice(0,7).toUpperCase()}</span></div><div className="swatches" aria-label="Colour palette swatches">{fallbackColors.map(c=><button type="button" key={c} style={{background:c}} onClick={()=>setColor(c)} title={c} aria-label={"Use colour "+c}/>)}</div><h3><Layers/> Texture info</h3><div className="info-card"><span>Asset ID</span><b>{active.id}</b><span>Category</span><b>{active.category}</b><span>Texture file</span><b>{active.path||'No single image — browse the full texture library'}</b><span>Catalog version</span><b>{edition==='java'?'Java 26.3':'Bedrock 26.63'}</b></div><h3>Pack settings</h3><label>Creator<input value={author} onChange={e=>setAuthor(e.target.value)}/></label><label>Description<textarea value={description} onChange={e=>setDescription(e.target.value)}/></label><label>Edition & latest stable version<select value={edition} onChange={e=>switchEdition(e.target.value)}><option value="bedrock">Bedrock 26.63 (.mcpack)</option><option value="java">Java 26.3 (.zip)</option></select></label>
  {active.texturePaths?.length>1&&<label>Texture face / variant<select value={active.path||active.texturePaths[0]} onChange={e=>chooseTextureFace(e.target.value)}>{active.texturePaths.map(p=><option key={p} value={p}>{p.split('/').pop()}</option>)}</select></label>}<div className="preview"><div className="preview-check"><canvas width="128" height="128" ref={el=>{if(el){const x=el.getContext('2d');x.clearRect(0,0,128,128);x.imageSmoothingEnabled=false;const scale=Math.min(128/width,128/height),drawWidth=width*scale,drawHeight=height*scale,offsetX=(128-drawWidth)/2,offsetY=(128-drawHeight)/2;pixels.forEach((v,i)=>{x.fillStyle=v;x.fillRect(offsetX+(i%width)*scale,offsetY+Math.floor(i/width)*scale,scale,scale)})}}}/></div><span>Live texture preview</span></div></aside></main></>}

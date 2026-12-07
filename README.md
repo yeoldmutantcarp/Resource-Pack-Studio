@@ -11,7 +11,7 @@ This production deployment is currently built from the repository source. It is 
 
 ## Download the Windows desktop app
 
-**[Download Voxel Studio for Windows (.exe)](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/latest/download/Voxel-Studio-Setup-1.0.3.exe)**
+**[Download Voxel Studio for Windows (.exe)](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/latest/download/Voxel-Studio-Setup-1.0.4.exe)**
 
 Or visit the [latest release page](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/latest).
 
@@ -28,14 +28,14 @@ The editor has separate edition selectors so Java and Bedrock texture paths are 
 - **Java Edition 26.3:** 1,286 block IDs, 1,658 item IDs, and all **3,964 vanilla texture PNG files**. The texture-path list has been checked file-for-file against the complete `InventivetalentDev/minecraft-assets` `26.3` asset tree: 3,964 upstream files, 3,964 catalog entries, zero missing paths, zero extra paths, and zero duplicates. Open **All textures** in the editor to browse the complete set.
 - **Bedrock Edition 26.63:** 1,353 block definitions, 504 item texture mappings, and 8,232 vanilla texture image files from Mojang's 1.26.60.5 sample pack. Bedrock 26.63 is a hotfix on the 26.60 content line, so the sample content pack version is 1.26.60.5.
 
-The browser contains Blocks, Items, Block textures, Item textures, Entity textures, GUI, Particles, Environment, Other textures, and All textures categories. Search works across the currently selected category. Many blocks use several constituent texture files; select a texture face/variant when the catalog supplies multiple paths, or open the full texture library to edit a component image directly.
+The browser contains Blocks, Items, Block textures, Item textures, Entity textures, GUI, Particles, Environment, Other textures, and All textures categories. Search works across the currently selected category. Many blocks use several separate 2D component textures; the editor shows the selected component rather than a complete 3D block render. Select a texture component in the right-hand panel or open All textures to edit a specific source image. Texture images retain their original width, height, transparency, and pixel data.
 
 ## Editor features
 
 - 15 tools: pencil, brush, eraser, fill bucket, eyedropper, line, rectangle, filled rectangle, ellipse, filled ellipse, spray, brighten, darken, replace colour, and pixel noise.
 - Brush sizing, undo/redo, horizontal and vertical flip, grid, zoom, and 8×8 to 128×128 canvases.
-- PNG/WebP import, PNG export, separate **Open Colour Picker** button and pop-up, the always-visible drawing-colour strip, the right-hand Colour Palette sidebar, quick swatches, editable HEX value, and live preview.
-- Browser-local project saving.
+- PNG/WebP import with original image dimensions, PNG export, separate **Open Colour Picker** button and pop-up, the always-visible drawing-colour strip, the right-hand Colour Palette sidebar, quick swatches, editable HEX value, and live preview.
+- Automatic session recovery using IndexedDB, with legacy autosave migration; manual browser-local project saving remains available.
 - Java ZIP and Bedrock MCPACK export with edition-specific resource paths and metadata.
 
 ## Run locally

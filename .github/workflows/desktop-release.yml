@@ -44,7 +44,7 @@ jobs:
       - name: Verify installer exists
         shell: pwsh
         run: |
-          $installer = "release/Voxel-Studio-Setup-1.0.3.exe"
+          $installer = "release/Voxel-Studio-Setup-1.0.4.exe"
           if (-not (Test-Path $installer)) {
             Get-ChildItem -Recurse release
             throw "The Windows installer was not created: $installer"
@@ -54,18 +54,18 @@ jobs:
       - name: Publish installer to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: desktop-v1.0.3
-          name: Voxel Studio for Windows v1.0.3
+          tag_name: desktop-v1.0.4
+          name: Voxel Studio for Windows v1.0.4
           target_commitish: main
           body: |
             Voxel Studio desktop application for Windows 64-bit.
 
-            Download **Voxel-Studio-Setup-1.0.3.exe**, run the installer, and launch Voxel Studio from the Start Menu or desktop shortcut.
+            Download **Voxel-Studio-Setup-1.0.4.exe**, run the installer, and launch Voxel Studio from the Start Menu or desktop shortcut.
 
             The app includes the same Java and Bedrock texture editor as the web version. An internet connection is needed to fetch the upstream vanilla texture images.
 
             This installer is currently unsigned; Windows may show an application security warning before first launch.
-          files: release/Voxel-Studio-Setup-1.0.3.exe
+          files: release/Voxel-Studio-Setup-1.0.4.exe
           draft: false
           prerelease: false
           make_latest: true

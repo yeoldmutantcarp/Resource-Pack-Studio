@@ -122,3 +122,9 @@ button:hover,button.active,.chosen{border-color:#53e8db!important;color:#a9fff6!
  .quick-colors{flex:1;justify-content:flex-start}
  .canvas-picker-button{margin-left:0}
 }
+
+.autosave-status{flex:none;color:#9cafbd;font:9px 'DM Mono',monospace;white-space:nowrap;padding:5px 7px;border:1px solid #35495e;border-radius:5px;background:#101e2d}
+.autosave-status.is-saved{color:#91f4cb;border-color:#286a58;background:#102a27}
+.autosave-status.is-error{color:#ffb0a7;border-color:#8d473e;background:#351b1b}
+.asset-component-note{margin:4px 0 0;color:#9aabbd;font-size:9px;line-height:1.45}
+@media(max-width:760px){.autosave-status{order:5}}
