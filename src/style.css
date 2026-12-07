@@ -95,3 +95,30 @@ button:hover,button.active,.chosen{border-color:#53e8db!important;color:#a9fff6!
  .projectbar>input{min-width:110px}
  .color-popover{right:auto;left:0}
 }
+
+ 
+/* Keep the original drawing-colour strip and right-hand palette visible. */
+.color-control-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 2px 12px;margin-bottom:10px;border-bottom:1px solid #2b4054}
+.color-control-title{display:flex;align-items:center;gap:9px;min-width:185px}
+.color-control-title>svg{width:20px;height:20px;color:#72f0e3;filter:drop-shadow(0 0 7px #31e5d366)}
+.color-control-title b{display:block;color:#e4f6ff;font:700 10px 'DM Mono',monospace;letter-spacing:1.5px}
+.color-control-title small{display:block;margin-top:3px;color:#91a6b7;font-size:9px}
+.active-color-field{display:flex!important;align-items:center;gap:9px;margin:0!important;padding:5px 10px 5px 5px;border:1px solid #3d6274;border-radius:8px;background:#0c1c2a;cursor:pointer;min-height:44px}
+.active-color-field input[type=color]{width:40px!important;height:32px!important;padding:2px!important;margin:0!important;border:1px solid #668395!important;border-radius:5px!important;background:#07111d!important;cursor:pointer}
+.active-color-field span{font:700 11px 'DM Mono',monospace;color:#e8fbff;min-width:68px}
+.active-color-field small{font-size:9px;color:#83e8df;border-left:1px solid #315061;padding-left:9px}
+.quick-colors{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.quick-color{width:25px;height:25px;min-width:25px;padding:0;border:2px solid #c9d5e044!important;border-radius:6px;background:var(--swatch)!important;box-shadow:inset 0 0 0 1px #0005!important}
+.quick-color:hover,.quick-color.selected{border-color:#e8ffff!important;outline:2px solid #5ce8df!important;outline-offset:2px;transform:translateY(-1px)}
+.canvas-picker-button{min-height:36px;margin-left:auto;border-color:#3b6272;background:#122b39;color:#a8f4ed;font-size:10px}
+.canvas-picker-button svg{width:15px;height:15px}
+.color-control-bar .color-control-title{min-width:170px}
+.right .colour-pick{margin-bottom:8px}
+.right .swatches{margin-bottom:24px}
+@media(max-width:760px){
+ .color-control-bar{gap:9px;padding-top:9px}
+ .color-control-title{min-width:calc(50% - 9px);flex:1}
+ .active-color-field{min-width:calc(50% - 9px);justify-content:center}
+ .quick-colors{flex:1;justify-content:flex-start}
+ .canvas-picker-button{margin-left:0}
+}
