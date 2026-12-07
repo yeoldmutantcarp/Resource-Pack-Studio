@@ -34,7 +34,7 @@ function createWindow() {
     }
   });
 
-  // The generated icon.ico is also embedded into the Windows EXE by Electron Builder.
+  // The generated icon.ico is also embedded into the Windows EXE and used by Electron's window/taskbar integration.
   // Keep the app inside its packaged UI. Web links open in the user's browser.
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     openExternalSafely(url);
