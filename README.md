@@ -21,6 +21,7 @@ The previous installers are kept available here. Each link downloads the origina
 
 | Version | Download EXE | Release page |
 |---|---|---|
+| 1.1.0 | [Voxel-Studio-Setup-1.1.0.exe](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/download/desktop-v1.1.0/Voxel-Studio-Setup-1.1.0.exe) | [v1.1.0 release](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/tag/desktop-v1.1.0) |
 | 1.0.9 | [Voxel-Studio-Setup-1.0.9.exe](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/download/desktop-v1.0.9/Voxel-Studio-Setup-1.0.9.exe) | [v1.0.9 release](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/tag/desktop-v1.0.9) |
 | 1.0.8 | [Voxel-Studio-Setup-1.0.8.exe](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/download/desktop-v1.0.8/Voxel-Studio-Setup-1.0.8.exe) | [v1.0.8 release](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/tag/desktop-v1.0.8) |
 | 1.0.7 | [Voxel-Studio-Setup-1.0.7.exe](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/download/desktop-v1.0.7/Voxel-Studio-Setup-1.0.7.exe) | [v1.0.7 release](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/tag/desktop-v1.0.7) |
