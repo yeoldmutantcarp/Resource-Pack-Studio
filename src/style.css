@@ -8,3 +8,53 @@
 .tabs button{flex:1 1 calc(50% - 5px);min-width:0;min-height:31px;white-space:normal;line-height:1.15;text-align:center}
 .asset-summary{font:9px 'DM Mono';color:#91a0ac;line-height:1.45;margin:0 0 9px}
 .asset-card img{object-fit:contain}
+
+
+/* Neon pixel-world scene: decorative CSS art, kept outside the editing canvas. */
+.app{min-height:100vh;position:relative;background:#090f1d}
+body{background:#090f1d}
+header{background:rgba(10,17,31,.96);border-bottom-color:#24364d;box-shadow:0 8px 30px #02061155}
+.brand{color:#e7f7ff;text-shadow:0 0 18px #36dfff33}
+.brand span{color:#56f0e5;text-shadow:0 0 14px #25e9e0aa}
+.neon-banner{position:relative;isolation:isolate;min-height:154px;display:flex;align-items:center;overflow:hidden;padding:22px clamp(20px,4vw,54px);border-bottom:1px solid #293b64;background:radial-gradient(ellipse at 82% 38%,#32145d 0,transparent 42%),radial-gradient(ellipse at 64% 85%,#063c56 0,transparent 45%),linear-gradient(105deg,#0b1428 0%,#101331 52%,#160e30 100%)}
+.neon-banner:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.18;background-image:linear-gradient(#5ce9ff24 1px,transparent 1px),linear-gradient(90deg,#5ce9ff24 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(90deg,transparent 0%,#000 70%)}
+.banner-copy{position:relative;z-index:3;max-width:610px}
+.banner-kicker{display:flex;align-items:center;gap:9px;color:#7deeea;font:9px 'DM Mono',monospace;letter-spacing:2px}
+.live-dot{width:7px;height:7px;border-radius:0;background:#73fff0;box-shadow:0 0 8px #73fff0,0 0 17px #73fff0}
+.kicker-divider{color:#8c68d8}
+.banner-copy h2{margin:10px 0 4px;color:#f0f5ff;font-size:clamp(20px,2.5vw,31px);line-height:1.12;letter-spacing:-.8px;text-shadow:0 2px 20px #8c5dff44}
+.banner-copy h2 span{color:#70f5ed;text-shadow:0 0 18px #28dcd899}
+.banner-copy p{margin:0;color:#aebbd7;font-size:11px;letter-spacing:.2px}
+.banner-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
+.banner-tags span{padding:4px 7px;border:1px solid #47618a;background:#121d35a8;color:#a6bfec;font:8px 'DM Mono',monospace;letter-spacing:1px}
+.neon-scene{position:absolute;z-index:1;inset:0 0 0 39%;overflow:hidden;pointer-events:none;opacity:.98}
+.scene-stars{position:absolute;inset:0;background:#b7faff;width:2px;height:2px;top:20px;left:48%;box-shadow:32px 15px #b7faff,88px 35px #b7faff,145px 12px #b7faff,204px 46px #b7faff,270px 17px #b7faff,330px 38px #b7faff,390px 9px #b7faff,440px 53px #b7faff,500px 22px #b7faff,560px 41px #b7faff,610px 12px #b7faff,665px 35px #b7faff;opacity:.75}
+.scene-sun{position:absolute;width:92px;height:92px;right:18%;top:13px;border-radius:50%;background:repeating-linear-gradient(to bottom,#ff70d8 0 8px,#301747 8px 12px);box-shadow:0 0 22px #f04bc7aa,0 0 56px #9a3aff66;opacity:.85}
+.scene-mountain{position:absolute;bottom:22px;width:70%;height:112px;clip-path:polygon(0 100%,0 79%,8% 79%,8% 63%,17% 63%,17% 48%,24% 48%,24% 34%,32% 34%,32% 18%,38% 18%,45% 43%,52% 43%,52% 59%,60% 59%,60% 38%,68% 38%,68% 25%,74% 25%,82% 53%,89% 53%,89% 72%,100% 72%,100% 100%);filter:drop-shadow(0 0 9px #46e9ff)}
+.mountain-back{right:-2%;height:116px;background:linear-gradient(145deg,#5845a8,#172c5e 73%);opacity:.64;transform:translateY(-10px)}
+.mountain-front{right:14%;width:68%;height:76px;background:linear-gradient(150deg,#1cc9d1,#17406c 70%);opacity:.6;transform:translateY(12px)}
+.scene-city{position:absolute;bottom:19px;right:6%;width:59%;height:55px;display:flex;align-items:end;justify-content:space-around;gap:9px;opacity:.95}
+.scene-building{display:block;position:relative;flex:1;max-width:42px;border:1px solid #46dce7;background:repeating-linear-gradient(0deg,transparent 0 7px,#44e6ec 7px 9px),repeating-linear-gradient(90deg,#13213f 0 7px,#1b3158 7px 9px);box-shadow:0 0 9px #23d8e588,inset 0 0 10px #20c9db33}
+.scene-building:after{content:"";position:absolute;left:28%;right:28%;top:-8px;height:7px;border:1px solid #f477db;background:#42204f;box-shadow:0 0 8px #f477db}
+.b-one{height:29px}.b-two{height:43px}.b-three{height:34px}.b-four{height:51px}.b-five{height:25px}
+.scene-grid{position:absolute;left:-5%;right:-5%;bottom:-50px;height:105px;transform:perspective(130px) rotateX(57deg);transform-origin:top center;background-image:linear-gradient(#39efff88 1px,transparent 1px),linear-gradient(90deg,#39efff88 1px,transparent 1px);background-size:30px 19px;box-shadow:0 -7px 25px #20cbe244;mask-image:linear-gradient(to bottom,#000,transparent 85%)}
+.scene-cube{position:absolute;width:20px;height:20px;border:2px solid #72fff0;background:#123b57;box-shadow:0 0 12px #35fff0,inset 0 0 9px #35fff077;transform:rotate(45deg);image-rendering:pixelated}
+.cube-one{right:11%;top:36px}.cube-two{right:45%;top:66px;width:13px;height:13px;border-color:#f477db;box-shadow:0 0 10px #f477db;background:#46204c}.cube-three{right:28%;top:22px;width:9px;height:9px;border-color:#b68aff;box-shadow:0 0 10px #b68aff;background:#28204f}
+.projectbar{background:#0d1726;border-bottom-color:#263751}
+.projectbar button kbd{font:8px 'DM Mono',monospace;padding:2px 4px;border:1px solid #46566c;border-radius:3px;color:#99acc4;background:#172438}
+button:hover,button.active,.chosen{border-color:#53e8db!important;color:#a9fff6!important;background:#173846!important;box-shadow:0 0 13px #28d9cb22}
+.primary{background:linear-gradient(100deg,#5de4dd,#a2f17c);color:#071720;box-shadow:0 0 18px #54f4d833}
+.primary:hover{background:linear-gradient(100deg,#8cfff5,#c5ff9d)!important;color:#071720!important;box-shadow:0 0 22px #54f4d866}
+.tool-button.selected{border-color:#65f3e7!important;color:#a7fff8!important;background:#123a42!important;box-shadow:inset 0 0 0 1px #65f3e755,0 0 13px #32f0d622}
+@media(max-width:760px){
+ .neon-banner{min-height:137px;padding:17px 16px}
+ .neon-scene{left:28%;opacity:.48}
+ .banner-copy{max-width:78%}
+ .banner-copy h2{font-size:22px}
+ .banner-copy p{max-width:270px;line-height:1.5}
+ .banner-tags span{font-size:7px}
+ .scene-sun{right:13%;width:70px;height:70px}
+ .scene-city{width:72%;right:0}
+ .projectbar button kbd{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
