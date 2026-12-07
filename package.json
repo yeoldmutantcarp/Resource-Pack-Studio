@@ -46,7 +46,8 @@
             "x64"
           ]
         }
-      ]
+      ],
+      "icon": "electron/icon.ico"
     },
     "nsis": {
       "oneClick": false,
@@ -54,16 +55,11 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Voxel Studio"
+      "shortcutName": "Voxel Studio",
+      "installerIcon": "electron/icon.ico",
+      "uninstallerIcon": "electron/icon.ico",
+      "installerHeaderIcon": "electron/icon.ico"
     },
     "artifactName": "Voxel-Studio-Setup-${version}.${ext}"
-  },
-  "win": {
-    "icon": "electron/icon.ico"
-  },
-  "nsis": {
-    "installerIcon": "electron/icon.ico",
-    "uninstallerIcon": "electron/icon.ico",
-    "installerHeaderIcon": "electron/icon.ico"
   }
 }
