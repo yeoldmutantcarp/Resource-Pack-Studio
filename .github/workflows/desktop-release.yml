@@ -1,0 +1,74 @@
+name: Build and publish Voxel Studio for Windows
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "package.json"
+      - "vite.config.js"
+      - "index.html"
+      - "electron/**"
+      - "src/**"
+      - "public/data/**"
+      - ".github/workflows/desktop-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: voxel-studio-windows-release
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install app dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build desktop web assets
+        run: npm run build:desktop
+
+      - name: Package Windows installer
+        run: npx electron-builder --win nsis --x64 --publish never
+
+      - name: Verify installer exists
+        shell: pwsh
+        run: |
+          $installer = "release/Voxel-Studio-Setup-1.0.0.exe"
+          if (-not (Test-Path $installer)) {
+            Get-ChildItem -Recurse release
+            throw "The Windows installer was not created: $installer"
+          }
+          Get-Item $installer | Select-Object Name, Length
+
+      - name: Publish installer to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-v1.0.0
+          name: Voxel Studio for Windows v1.0.0
+          target_commitish: main
+          body: |
+            Voxel Studio desktop application for Windows 64-bit.
+
+            Download **Voxel-Studio-Setup-1.0.0.exe**, run the installer, and launch Voxel Studio from the Start Menu or desktop shortcut.
+
+            The app includes the same Java and Bedrock texture editor as the web version. An internet connection is needed to fetch the upstream vanilla texture images.
+
+            This installer is currently unsigned; Windows may show an application security warning before first launch.
+          files: release/Voxel-Studio-Setup-1.0.0.exe
+          draft: false
+          prerelease: false
+          make_latest: true
+          overwrite_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
