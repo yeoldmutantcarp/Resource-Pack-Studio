@@ -2,6 +2,12 @@
 
 Voxel Studio is a Minecraft resource-pack and pixel-texture editor built with React and Vite. Use it in your browser or install the Windows desktop app.
 
+## Live website
+
+**[Open Voxel Studio on Vercel](https://voxel-studio-six.vercel.app/)**
+
+This production deployment is currently built from the repository source. It is a direct Vercel deployment; automatic GitHub-to-Vercel redeployment will be available after connecting the GitHub login to the Vercel account.
+
 ## Download the Windows desktop app
 
 **[Download Voxel Studio for Windows (.exe)](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/latest/download/Voxel-Studio-Setup-1.0.0.exe)**
