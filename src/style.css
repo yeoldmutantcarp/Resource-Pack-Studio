@@ -58,3 +58,10 @@ button:hover,button.active,.chosen{border-color:#53e8db!important;color:#a9fff6!
  .projectbar button kbd{display:none}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Hard override: the editor's empty/transparent canvas area must be dark. */
+.canvasstage{background:#050912!important;background-image:radial-gradient(#1a2a3b 1px,transparent 1px)!important;background-size:18px 18px!important}
+.canvas-wrap{background:#050810!important;border:1px solid #31445b!important;box-shadow:0 18px 64px #000b,0 0 0 1px #101b2a,0 0 26px #13cbd51a!important}
+.canvasstage canvas{background-color:#080d16!important;background-image:linear-gradient(45deg,#141d2a 25%,transparent 25%),linear-gradient(-45deg,#141d2a 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#141d2a 75%),linear-gradient(-45deg,transparent 75%,#141d2a 75%)!important;background-size:16px 16px!important;background-position:0 0,0 8px,8px -8px,-8px 0!important}
+.preview{background:#080e19!important;border-color:#2d4058!important}
+.preview-check{background-color:#080d16!important;background-image:linear-gradient(45deg,#141d2a 25%,transparent 25%),linear-gradient(-45deg,#141d2a 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#141d2a 75%),linear-gradient(-45deg,transparent 75%,#141d2a 75%)!important;background-size:16px 16px!important;background-position:0 0,0 8px,8px -8px,-8px 0!important}
