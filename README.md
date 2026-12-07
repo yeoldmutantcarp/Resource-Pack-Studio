@@ -6,7 +6,7 @@ Voxel Studio is a browser-based Minecraft resource-pack and pixel-texture editor
 
 The editor has separate edition selectors so Java and Bedrock texture paths are not mixed:
 
-- **Java Edition 26.3:** 1,286 block IDs, 1,658 item IDs, and 3,964 vanilla texture image files.
+- **Java Edition 26.3:** 1,286 block IDs, 1,658 item IDs, and all **3,964 vanilla texture PNG files**. The texture-path list has been checked file-for-file against the complete `InventivetalentDev/minecraft-assets` `26.3` asset tree: 3,964 upstream files, 3,964 catalog entries, zero missing paths, zero extra paths, and zero duplicates. Open **All textures** in the editor to browse the complete set.
 - **Bedrock Edition 26.63:** 1,353 block definitions, 504 item texture mappings, and 8,232 vanilla texture image files from Mojang's 1.26.60.5 sample pack. Bedrock 26.63 is a hotfix on the 26.60 content line, so the sample content pack version is 1.26.60.5.
 
 The browser contains Blocks, Items, Block textures, Item textures, Entity textures, GUI, Particles, Environment, Other textures, and All textures categories. Search works across the currently selected category. Many blocks use several constituent texture files; select a texture face/variant when the catalog supplies multiple paths, or open the full texture library to edit a component image directly.
