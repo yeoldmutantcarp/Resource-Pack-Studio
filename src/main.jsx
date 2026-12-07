@@ -211,7 +211,33 @@ function App(){
  loadTexturePixels(primary).then(result=>{if(token!==loadToken.current)return;widthRef.current=result.width;heightRef.current=result.height;setWidth(result.width);setHeight(result.height);setPixelsSafe(result.pixels);setActiveLoaded(true)}).catch(error=>useFallback('Could not load the exact vanilla texture for '+active.id+': '+error.message+'. Check the connection and try again.'));
  return()=>{loadToken.current++}
  },[active,edition]);
- useEffect(()=>{const c=canvas.current;if(!c)return;const ctx=c.getContext('2d');c.width=width*zoom;c.height=height*zoom;ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false;pixels.forEach((v,i)=>{ctx.fillStyle=v;ctx.fillRect((i%width)*zoom,Math.floor(i/width)*zoom,zoom,zoom)});if(grid){ctx.strokeStyle='#10182077';ctx.lineWidth=1;for(let x=0;x<=width;x++){ctx.beginPath();ctx.moveTo(x*zoom+.5,0);ctx.lineTo(x*zoom+.5,c.height);ctx.stroke()}for(let y=0;y<=height;y++){ctx.beginPath();ctx.moveTo(0,y*zoom+.5);ctx.lineTo(c.width,y*zoom+.5);ctx.stroke()}}},[pixels,width,height,zoom,grid,page]);
+ useEffect(()=>{
+  const c=canvas.current;if(!c)return;
+  const draw=()=>{
+   const ctx=c.getContext('2d');if(!ctx)return;
+   c.width=width*zoom;c.height=height*zoom;
+   ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false;
+   pixels.forEach((v,i)=>{ctx.fillStyle=v;ctx.fillRect((i%width)*zoom,Math.floor(i/width)*zoom,zoom,zoom)});
+   if(!grid)return;
+   // Keep grid strokes at a steady CSS-pixel thickness even when a high-resolution
+   // texture is scaled down to fit the editor.
+   const rect=c.getBoundingClientRect();
+   const scaleX=c.width/Math.max(1,rect.width),scaleY=c.height/Math.max(1,rect.height);
+   const minorX=Math.max(.01,scaleX*.85),minorY=Math.max(.01,scaleY*.85);
+   ctx.fillStyle='rgba(5,12,22,.58)';
+   for(let x=0;x<=width;x++)if(x%8!==0)ctx.fillRect(x*zoom-minorX/2,0,minorX,c.height);
+   for(let y=0;y<=height;y++)if(y%8!==0)ctx.fillRect(0,y*zoom-minorY/2,c.width,minorY);
+   // Stronger subdivisions make large canvases easier to read without cluttering
+   // the individual pixels with heavy strokes.
+   const majorX=Math.max(minorX,scaleX*1.2),majorY=Math.max(minorY,scaleY*1.2);
+   ctx.fillStyle='rgba(112,211,255,.34)';
+   for(let x=0;x<=width;x+=8)ctx.fillRect(x*zoom-majorX/2,0,majorX,c.height);
+   for(let y=0;y<=height;y+=8)ctx.fillRect(0,y*zoom-majorY/2,c.width,majorY);
+  };
+  draw();
+  window.addEventListener('resize',draw);
+  return()=>window.removeEventListener('resize',draw);
+ },[pixels,width,height,zoom,grid,page]);
  useEffect(()=>{const onKeyDown=e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const target=e.target;if(target?.closest?.('input,textarea,select,[contenteditable="true"],[role="textbox"]'))return;const key=e.key.toLowerCase();if(key==='z'&&!e.shiftKey){e.preventDefault();undo()}else if(key==='y'||(key==='z'&&e.shiftKey)){e.preventDefault();redo()}};window.addEventListener('keydown',onKeyDown);return()=>window.removeEventListener('keydown',onKeyDown)},[history,future,active,width,height]);
  function point(e){const r=canvas.current.getBoundingClientRect();return{x:Math.max(0,Math.min(width-1,Math.floor((e.clientX-r.left)*width/r.width))),y:Math.max(0,Math.min(height-1,Math.floor((e.clientY-r.top)*height/r.height)))}}
  function chooseAsset(a){if(!a)return;const base={...a,edition,path:a.path||a.texturePaths?.[0]||''},remembered=selectedFacesRef.current[selectionKeyFor(base)],path=remembered&&base.texturePaths?.includes(remembered)?remembered:base.path,next={...base,path};if(keyFor(next)===keyFor(active))return;switchActiveAsset(next)}

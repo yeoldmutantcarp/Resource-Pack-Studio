@@ -11,7 +11,7 @@ This production deployment is currently built from the repository source. It is 
 
 ## Download the Windows desktop app
 
-**[Download Voxel Studio for Windows (.exe)](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/latest/download/Voxel-Studio-Setup-1.0.6.exe)**
+**[Download Voxel Studio for Windows (.exe)](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/latest/download/Voxel-Studio-Setup-1.0.7.exe)**
 
 Or visit the [latest release page](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/latest).
 
