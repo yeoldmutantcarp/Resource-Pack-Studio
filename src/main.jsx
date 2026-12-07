@@ -4,7 +4,7 @@ import JSZip from'jszip';
 import{Brush,Pencil,Eraser,PaintBucket,Pipette,Minus,Square,Circle, SprayCan,Sun,Moon,Replace,WandSparkles,FlipHorizontal,FlipVertical,Undo2,Redo2,Download,Upload,Save,Trash2,Grid3X3,Search,FolderOpen,Layers,Palette}from'lucide-react';
 import './style.css';
 
-const JAVA_RAW_BASE='https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/26.3/';
+const JAVA_RAW_BASE='https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/13f6f6ec4fae33d9724b16ed1e332657a6c125c8/';
 const BEDROCK_RAW_BASE='https://raw.githubusercontent.com/Mojang/bedrock-samples/15701fa9c13923f12662984c32c124327e40e3d3/';
 const ASSET_CATEGORIES=['Blocks','Items','Block textures','Item textures','Entity textures','GUI','Particles','Environment','Other textures','All textures'];
 const fallbackColors=['#20252b','#555e66','#8b949b','#c3cbd0','#f4eee0','#9b4033','#d36b49','#efa35e','#e6cf79','#99b56a','#50764a','#4d9c88','#579dc7','#3f5f9e','#7557a6','#b17db8','#e3a7a6','#55372b','#936a4b','#d5b18b'];
