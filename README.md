@@ -21,6 +21,7 @@ The previous installers are kept available here. Each link downloads the origina
 
 | Version | Download EXE | Release page |
 |---|---|---|
+| 1.1.1 | [Voxel-Studio-Setup-1.1.1.exe](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/download/desktop-v1.1.1/Voxel-Studio-Setup-1.1.1.exe) | [v1.1.1 release](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/tag/desktop-v1.1.1) |
 | 1.1.0 | [Voxel-Studio-Setup-1.1.0.exe](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/download/desktop-v1.1.0/Voxel-Studio-Setup-1.1.0.exe) | [v1.1.0 release](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/tag/desktop-v1.1.0) |
 | 1.0.9 | [Voxel-Studio-Setup-1.0.9.exe](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/download/desktop-v1.0.9/Voxel-Studio-Setup-1.0.9.exe) | [v1.0.9 release](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/tag/desktop-v1.0.9) |
 | 1.0.8 | [Voxel-Studio-Setup-1.0.8.exe](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/download/desktop-v1.0.8/Voxel-Studio-Setup-1.0.8.exe) | [v1.0.8 release](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/tag/desktop-v1.0.8) |
@@ -41,14 +42,15 @@ The app keeps projects in its local application storage. An internet connection 
 
 The Windows installer is built from this repository by `.github/workflows/desktop-release.yml` using Electron and electron-builder.
 
-## Current vanilla asset libraries
+## Minecraft version selector and asset archives
 
-The editor has separate edition selectors so Java and Bedrock texture paths are not mixed:
+The separate **Minecraft Type** and **Minecraft Version** controls let you choose the Java or Bedrock version your resource pack is being prepared for. The selector is populated from version archives and includes stable releases plus available snapshots, pre-releases, and Bedrock previews.
 
-- **Java Edition 26.3:** 1,286 block IDs, 1,658 item IDs, and all **3,964 vanilla texture PNG files**. The texture-path list has been checked file-for-file against the complete `InventivetalentDev/minecraft-assets` `26.3` asset tree: 3,964 upstream files, 3,964 catalog entries, zero missing paths, zero extra paths, and zero duplicates. Open **All textures** in the editor to browse the complete set.
-- **Bedrock Edition 26.63:** 1,353 block definitions, 504 item texture mappings, and 8,232 vanilla texture image files from Mojang's 1.26.60.5 sample pack. Bedrock 26.63 is a hotfix on the 26.60 content line, so the sample content pack version is 1.26.60.5.
+- **Java Edition:** version-specific vanilla texture archives from **1.6.4 onward**, including historical releases and available snapshots/pre-releases. The selected branch supplies that version's texture files. Its resource-pack format is read from that version's metadata when available, with compatibility values for older releases.
+- **Bedrock Edition:** Mojang sample-pack releases and previews, plus archived stable/beta sample packs back to the **1.16.x** content line. The selected sample pack supplies its own texture files and minimum engine version for the exported manifest.
+- The bundled first-load libraries are Java **26.3** and Bedrock sample pack **1.26.60.5** (the 26.63 content line). Other versions are downloaded when selected, then cached for the current session.
 
-The browser contains Blocks, Items, Block textures, Item textures, Entity textures, GUI, Particles, Environment, Other textures, and All textures categories. Search works across the currently selected category. Many blocks use several separate 2D component textures; the editor shows the selected component rather than a complete 3D block render. Select a texture component in the right-hand panel or open All textures to edit a specific source image. Texture images retain their original width, height, transparency, and pixel data.
+Older archive entries are based on the versions actually available in the linked source repositories; versions that were never archived there, or versions from before the standalone texture archive begins, cannot be selected. For historical versions, the Blocks and Items tabs are organised from that version's individual texture files, while the current bundled libraries also include the editor's richer block/item registry mappings.
 
 ## Editor features
 
@@ -57,7 +59,7 @@ The browser contains Blocks, Items, Block textures, Item textures, Entity textur
 - PNG/WebP import with original image dimensions, PNG export, separate **Open Colour Picker** button and pop-up, the always-visible drawing-colour strip, the right-hand Colour Palette sidebar, quick swatches, editable HEX value, and live preview.
 - Automatic session recovery using IndexedDB, with legacy autosave migration; manually saved projects remain available in My projects.
 - **New Project** saves the project currently open to My projects before starting a separate, clean workspace, so switching projects does not overwrite the previous one.
-- Minecraft Type (Bedrock/Java) and Minecraft Version are selected in separate controls. The bundled catalogs currently support Bedrock 26.63 and Java 26.3.
+- Separate Minecraft Type and Minecraft Version selectors. Choose from the archived Java release/snapshot list or Bedrock stable/preview sample-pack list; selecting a version loads its matching textures and export compatibility metadata.
 - Java ZIP and Bedrock MCPACK export with edition-specific resource paths and metadata.
 
 ## Run locally
