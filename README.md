@@ -35,7 +35,8 @@ The browser contains Blocks, Items, Block textures, Item textures, Entity textur
 - 15 tools: pencil, brush, eraser, fill bucket, eyedropper, line, rectangle, filled rectangle, ellipse, filled ellipse, spray, brighten, darken, replace colour, and pixel noise.
 - Brush sizing, undo/redo, horizontal and vertical flip, grid, zoom, and 8×8 to 128×128 canvases.
 - PNG/WebP import with original image dimensions, PNG export, separate **Open Colour Picker** button and pop-up, the always-visible drawing-colour strip, the right-hand Colour Palette sidebar, quick swatches, editable HEX value, and live preview.
-- Automatic session recovery using IndexedDB, with legacy autosave migration; manual browser-local project saving remains available.
+- Automatic session recovery using IndexedDB, with legacy autosave migration; manually saved projects remain available in My projects.
+- **New Project** saves the project currently open to My projects before starting a separate, clean workspace, so switching projects does not overwrite the previous one.
 - Java ZIP and Bedrock MCPACK export with edition-specific resource paths and metadata.
 
 ## Run locally
