@@ -1,6 +1,18 @@
 # Voxel Studio — Minecraft Resource Pack Creator
 
-Voxel Studio is a browser-based Minecraft resource-pack and pixel-texture editor built with React and Vite.
+Voxel Studio is a Minecraft resource-pack and pixel-texture editor built with React and Vite. Use it in your browser or install the Windows desktop app.
+
+## Download the Windows desktop app
+
+**[Download Voxel Studio for Windows (.exe)](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/latest/download/Voxel-Studio-Setup-1.0.0.exe)**
+
+Or visit the [latest release page](https://github.com/yeoldmutantcarp/Resource-Pack-Studio/releases/latest).
+
+The desktop edition opens Voxel Studio in its own Windows application window. Run the installer, follow the setup prompts, then launch **Voxel Studio** from the Start Menu or desktop shortcut. It is built for 64-bit Windows.
+
+The app keeps projects in its local application storage. An internet connection is required to download the upstream vanilla texture images. The installer is currently unsigned, so Windows may show a security warning before first launch.
+
+The Windows installer is built from this repository by `.github/workflows/desktop-release.yml` using Electron and electron-builder.
 
 ## Current vanilla asset libraries
 
