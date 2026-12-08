@@ -564,7 +564,7 @@ function App(){
     zip.file('pack_icon.png',await new Promise((resolve,reject)=>{const canvas=document.createElement('canvas');canvas.width=canvas.height=64;const ctx=canvas.getContext('2d');ctx.fillStyle='#79a85a';ctx.fillRect(0,0,64,64);ctx.fillStyle='#142016';ctx.font='bold 38px sans-serif';ctx.fillText('V',15,48);canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Could not create the pack icon.'))) }));
    }else zip.file('pack.mcmeta',JSON.stringify({pack:{pack_format:ResourcePackFormat(edition),description}},null,2));
    const expectedFiles=count+(edition==='bedrock'?2:1);
-   if(Object.keys(zip.files).length!==expectedFiles)throw new Error('The resource pack file check failed. Nothing was downloaded.');
+   const actualFiles=Object.values(zip.files).filter(item=>!item.dir).length;if(actualFiles!==expectedFiles)throw new Error('The resource pack file check failed. Expected '+expectedFiles+' files but prepared '+actualFiles+'. Nothing was downloaded.');
    setNotice('Building resource pack… 0%');
    const blob=await zip.generateAsync({type:'blob'},progress=>setNotice('Building resource pack… '+Math.round(progress.percent)+'%'));
    const url=URL.createObjectURL(blob),link=document.createElement('a');
