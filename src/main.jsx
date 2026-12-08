@@ -62,12 +62,31 @@ function textureImageUrl(a,edition){
  const base=a?.sourceBase||((edition||a?.edition)==='java'?JAVA_RAW_BASE:BEDROCK_RAW_BASE);
  return base+path;
 }
-function findEditForAsset(edits,a){
- const path=getAssetPath(a),ed=a?.edition||'',version=assetVersion(a);
- if(!path)return null;
- return Object.values(edits||{}).find(entry=>entry?.asset&&(entry.asset.edition||'')===ed&&assetVersion(entry.asset)===version&&getAssetPath(entry.asset)===path)||null;
+const textureEditKeyFor=a=>{const path=getAssetPath(a);return path?(a?.edition||'')+':'+assetVersion(a)+':'+path:keyFor(a)};
+function normalizeTextureEdits(edits){
+ const normalized={};
+ for(const [legacyKey,entry] of Object.entries(edits||{})){
+  const key=entry?.asset?textureEditKeyFor(entry.asset):legacyKey;
+  normalized[key]={...entry};
+ }
+ return normalized;
 }
-function pixelsToDataUrl(pixels,width,height=width){const c=document.createElement('canvas');c.width=width;c.height=height;const x=c.getContext('2d');pixels.forEach((v,i)=>{x.fillStyle=v;x.fillRect(i%width,Math.floor(i/width),1,1)});return c.toDataURL('image/png')}
+function findEditForAsset(edits,a){
+ const key=textureEditKeyFor(a);
+ if(edits?.[key])return edits[key];
+ let match=null;
+ for(const entry of Object.values(edits||{}))if(entry?.asset&&textureEditKeyFor(entry.asset)===key)match=entry;
+ return match;
+}
+function pixelsToCanvas(pixels,width,height=width){
+ const c=document.createElement('canvas');c.width=width;c.height=height;
+ const ctx=c.getContext('2d',{willReadFrequently:true});
+ const image=ctx.createImageData(width,height);
+ for(let i=0;i<width*height;i++)image.data.set(toRGBA(pixels[i]||'#ffffff00'),i*4);
+ ctx.putImageData(image,0,0);
+ return c;
+}
+function pixelsToDataUrl(pixels,width,height=width){return pixelsToCanvas(pixels,width,height).toDataURL('image/png')}
 function resourcePath(a,edition){
  const path=getAssetPath(a);if(!path)return '';
  if(a?.exportRoot&&path.startsWith(a.exportRoot))return path.slice(a.exportRoot.length);
@@ -256,11 +275,12 @@ function App(){
  const [width,setWidth]=useState(16),[height,setHeight]=useState(16),[pixels,setPixels]=useState(fallbackPixels('grass_block',16)),[color,setColor]=useState('#6f9b43'),[tool,setTool]=useState('pencil'),[brushSize,setBrushSize]=useState(1),[grid,setGrid]=useState(true),[zoom,setZoom]=useState(24),[colorPanelOpen,setColorPanelOpen]=useState(false),[hexDraft,setHexDraft]=useState('#6F9B43');
  const [history,setHistory]=useState([]),[future,setFuture]=useState([]),[projects,setProjects]=useState([]),[page,setPage]=useState('editor');
  const [packName,setPackName]=useState('My Resource Pack'),[description,setDescription]=useState('A custom Minecraft resource pack.'),[author,setAuthor]=useState('Creator'),[edition,setEdition]=useState('bedrock'),[minecraftVersion,setMinecraftVersion]=useState(DEFAULT_BEDROCK_VERSION),[versionSearch,setVersionSearch]=useState(''),[notice,setNotice]=useState('');
- const [edits,setEdits]=useState({}),[selectedFaces,setSelectedFaces]=useState({}),[activeLoaded,setActiveLoaded]=useState(false),[autosaveReady,setAutosaveReady]=useState(false),[autosaveStatus,setAutosaveStatus]=useState('Loading saved work…');
- const canvas=useRef(null),file=useRef(null),colorPickerAnchor=useRef(null),drawing=useRef(false),strokeStart=useRef(null),strokeBase=useRef(null),pixelsRef=useRef(pixels),editsRef=useRef({}),selectedFacesRef=useRef({}),assetRef=useRef(active),widthRef=useRef(width),heightRef=useRef(height),autosaveRestored=useRef(false),autosaveReadyRef=useRef(false),autosaveWriteQueue=useRef(Promise.resolve()),loadToken=useRef(0),historyRef=useRef([]),futureRef=useRef([]),historyByAsset=useRef({}),futureByAsset=useRef({});
+ const [edits,setEdits]=useState({}),[selectedFaces,setSelectedFaces]=useState({}),[activeLoaded,setActiveLoaded]=useState(false),[autosaveReady,setAutosaveReady]=useState(false),[autosaveStatus,setAutosaveStatus]=useState('Loading saved work…'),[exporting,setExporting]=useState(false);
+ const canvas=useRef(null),file=useRef(null),colorPickerAnchor=useRef(null),drawing=useRef(false),strokeStart=useRef(null),strokeBase=useRef(null),pixelsRef=useRef(pixels),editsRef=useRef({}),selectedFacesRef=useRef({}),assetRef=useRef(active),widthRef=useRef(width),heightRef=useRef(height),autosaveRestored=useRef(false),autosaveReadyRef=useRef(false),autosaveWriteQueue=useRef(Promise.resolve()),loadToken=useRef(0),historyRef=useRef([]),futureRef=useRef([]),historyByAsset=useRef({}),futureByAsset=useRef({}),thumbnailCacheRef=useRef(new Map());
  const library=catalog[edition]||null;
  const currentCategoryAssets=versionLoading?[]:(library?.[category]||[]);
  const filtered=useMemo(()=>currentCategoryAssets.filter(a=>a.id.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>a.id.localeCompare(b.id)),[currentCategoryAssets,query]);
+ const editsByTexture=useMemo(()=>{const index=new Map();for(const entry of Object.values(edits||{}))if(entry?.asset&&entry?.pixels)index.set(textureEditKeyFor(entry.asset),entry);return index},[edits]);
  const currentAssetCount=library?((library.Blocks.length||0).toLocaleString()+' blocks · '+(library.Items.length||0).toLocaleString()+' items · '+(library.textureCount||0).toLocaleString()+' textures'):'Loading edition catalog…';
   const versionOptions=edition==='java'?javaVersionOptions:bedrockVersionOptions;
   const filteredVersionOptions=versionOptions.filter(option=>(option.id+' '+option.label).toLowerCase().includes(versionSearch.trim().toLowerCase()));
@@ -292,7 +312,7 @@ function App(){
   return pending;
  }
  function updateEdits(a,px=pixelsRef.current,w=widthRef.current,h=heightRef.current){
-  const next={...editsRef.current,[keyFor(a)]:{pixels:[...px],width:w,height:h,size:w,asset:a}};
+  const next={...editsRef.current,[textureEditKeyFor(a)]:{pixels:[...px],width:w,height:h,size:w,asset:a,updatedAt:Date.now()}};
   editsRef.current=next;setEdits(next);persistAutosave(next,a)
  }
  useEffect(()=>{
@@ -305,7 +325,7 @@ function App(){
     try{const raw=localStorage.getItem(LEGACY_AUTOSAVE_KEY);if(raw)legacySave=JSON.parse(raw)}catch{}
     const saved=[databaseSave,legacySave].filter(Boolean).sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0))[0]||null;
     if(saved?.edits&&typeof saved.edits==='object'){
-     editsRef.current=saved.edits;setEdits(saved.edits);
+     const restoredEdits=normalizeTextureEdits(saved.edits);editsRef.current=restoredEdits;setEdits(restoredEdits);
      if(saved.packName)setPackName(saved.packName);
      if(saved.edition==='java'||saved.edition==='bedrock')setEdition(saved.edition);
      setMinecraftVersion(normalizeMinecraftVersion(saved.edition||'bedrock',saved.minecraftVersion));
@@ -504,16 +524,62 @@ function App(){
  function transform(mode){if(versionLoading)return;pushHistory();const out=Array(width*height).fill('#ffffff00');for(let y=0;y<height;y++)for(let x=0;x<width;x++){const sx=mode==='horizontal'?width-1-x:x,sy=mode==='vertical'?height-1-y:y;out[y*width+x]=pixelsRef.current[sy*width+sx]}setPixelsSafe(out);updateEdits(active,out)}
  function resizeCanvas(newSize){if(versionLoading)return;const oldWidth=width,oldHeight=height,src=pixelsRef.current,canvasEl=document.createElement('canvas');canvasEl.width=oldWidth;canvasEl.height=oldHeight;const ctx=canvasEl.getContext('2d');const img=ctx.createImageData(oldWidth,oldHeight);src.forEach((p,i)=>{const[r,g,b,a]=toRGBA(p);img.data.set([r,g,b,a],i*4)});ctx.putImageData(img,0,0);const tmp=document.createElement('canvas');tmp.width=newSize;tmp.height=newSize;const tx=tmp.getContext('2d');tx.imageSmoothingEnabled=false;tx.drawImage(canvasEl,0,0,newSize,newSize);const data=tx.getImageData(0,0,newSize,newSize).data;const next=Array.from({length:newSize*newSize},(_,i)=>rgbaHex(data[i*4],data[i*4+1],data[i*4+2],data[i*4+3]));pushHistory();widthRef.current=newSize;heightRef.current=newSize;setWidth(newSize);setHeight(newSize);setPixelsSafe(next);updateEdits(active,next,newSize,newSize)}
  function exportPng(){if(versionLoading)return;const c=document.createElement('canvas');c.width=width;c.height=height;const x=c.getContext('2d');pixelsRef.current.forEach((v,i)=>{x.fillStyle=v;x.fillRect(i%width,Math.floor(i/width),1,1)});c.toBlob(b=>{if(!b)return;const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=active.id+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)})}
- async function exportPack(){if(versionLoading||!activeLoaded){setNotice('Wait for the selected Minecraft version and texture to finish loading before exporting.');return}const selectedVersion=normalizeMinecraftVersion(edition,minecraftVersion),all={...editsRef.current};const zip=new JSZip(),paths={};let count=0;
- for(const entry of Object.values(all)){const a=entry.asset;if(!a||!entry.pixels||(a.edition||edition)!==edition||assetVersion(a)!==selectedVersion)continue;const pth=resourcePath(a,a.edition||edition);if(!pth||paths[pth])continue;const w=entry.width||entry.size||16,h=entry.height||entry.size||w;let blob;const ext=pth.split('.').pop().toLowerCase();if(ext==='tga'){blob=encodeTgaBlob(entry.pixels,w,h)}else{const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');entry.pixels.forEach((v,i)=>{ctx.fillStyle=v;ctx.fillRect(i%w,Math.floor(i/w),1,1)});blob=await new Promise(r=>c.toBlob(r,ext==='jpg'||ext==='jpeg'?'image/jpeg':'image/png'))}if(blob){zip.file(pth,blob);paths[pth]=a.id;count++}}
- if(edition==='bedrock'){const uuid=()=>crypto.randomUUID(),minEngineVersion=library?.minEngineVersion||engineVersionParts(selectedVersion);zip.file('manifest.json',JSON.stringify({format_version:2,header:{name:packName,description,uuid:uuid(),version:[1,0,0],min_engine_version:minEngineVersion},modules:[{type:'resources',uuid:uuid(),version:[1,0,0]}],metadata:{authors:[author]}},null,2));zip.file('pack_icon.png',await new Promise(r=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#79a85a';x.fillRect(0,0,64,64);x.fillStyle='#142016';x.font='bold 38px sans-serif';x.fillText('V',15,48);c.toBlob(r)}))}
- else{zip.file('pack.mcmeta',JSON.stringify({pack:{pack_format:ResourcePackFormat(edition),description}},null,2))}
- const blob=await zip.generateAsync({type:'blob'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=slug(packName)+(edition==='bedrock'?'.mcpack':'.zip');a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);setNotice('Exported '+count+' edited texture file'+(count===1?'':'s')+'. Add more textures as you work to build out your pack.')}
+ async function exportPack(){
+  if(versionLoading||!activeLoaded||exporting){setNotice('Wait for the selected Minecraft version and texture to finish loading before exporting.');return}
+  setExporting(true);
+  try{
+   const selectedVersion=normalizeMinecraftVersion(edition,minecraftVersion);
+   const all=normalizeTextureEdits(editsRef.current);
+   const currentKey=textureEditKeyFor(active);
+   if(all[currentKey])all[currentKey]={...all[currentKey],asset:active,pixels:[...pixelsRef.current],width:widthRef.current,height:heightRef.current,size:widthRef.current,updatedAt:Date.now()};
+   const entriesByPath=new Map();
+   for(const entry of Object.values(all)){
+    const asset=entry?.asset;
+    if(!asset||!Array.isArray(entry.pixels)||(asset.edition||edition)!==edition||assetVersion(asset)!==selectedVersion)continue;
+    const path=resourcePath(asset,asset.edition||edition);
+    if(path)entriesByPath.set(path,entry);
+   }
+   if(!entriesByPath.size)setNotice('No edited textures are saved for '+(edition==='java'?'Java ':'Bedrock ')+selectedVersion+' yet. Edit a texture before exporting.');
+   const zip=new JSZip();
+   let count=0,index=0;
+   for(const [path,entry] of entriesByPath){
+    const width=Number(entry.width||entry.size||16),height=Number(entry.height||entry.size||width);
+    if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||entry.pixels.length!==width*height)throw new Error('The saved pixel data for '+path+' is incomplete. Reopen that texture and save it again.');
+    let blob;
+    const ext=path.split('.').pop().toLowerCase();
+    if(ext==='tga')blob=encodeTgaBlob(entry.pixels,width,height);
+    else{
+     const canvas=pixelsToCanvas(entry.pixels,width,height);
+     blob=await new Promise((resolve,reject)=>canvas.toBlob(result=>result?resolve(result):reject(new Error('The browser could not encode '+path+'. Try exporting again.')),ext==='jpg'||ext==='jpeg'?'image/jpeg':'image/png'));
+    }
+    if(!blob)throw new Error('The texture '+path+' could not be encoded, so the pack was not downloaded.');
+    zip.file(path,blob);
+    count++;
+    index++;
+    if(index%8===0){setNotice('Preparing resource pack… '+index+' of '+entriesByPath.size+' textures');await new Promise(resolve=>setTimeout(resolve,0))}
+   }
+   if(edition==='bedrock'){
+    const uuid=()=>crypto.randomUUID(),minEngineVersion=library?.minEngineVersion||engineVersionParts(selectedVersion);
+    zip.file('manifest.json',JSON.stringify({format_version:2,header:{name:packName,description,uuid:uuid(),version:[1,0,0],min_engine_version:minEngineVersion},modules:[{type:'resources',uuid:uuid(),version:[1,0,0]}],metadata:{authors:[author]}},null,2));
+    zip.file('pack_icon.png',await new Promise((resolve,reject)=>{const canvas=document.createElement('canvas');canvas.width=canvas.height=64;const ctx=canvas.getContext('2d');ctx.fillStyle='#79a85a';ctx.fillRect(0,0,64,64);ctx.fillStyle='#142016';ctx.font='bold 38px sans-serif';ctx.fillText('V',15,48);canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Could not create the pack icon.'))) }));
+   }else zip.file('pack.mcmeta',JSON.stringify({pack:{pack_format:ResourcePackFormat(edition),description}},null,2));
+   const expectedFiles=count+(edition==='bedrock'?2:1);
+   if(Object.keys(zip.files).length!==expectedFiles)throw new Error('The resource pack file check failed. Nothing was downloaded.');
+   setNotice('Building resource pack… 0%');
+   const blob=await zip.generateAsync({type:'blob'},progress=>setNotice('Building resource pack… '+Math.round(progress.percent)+'%'));
+   const url=URL.createObjectURL(blob),link=document.createElement('a');
+   link.href=url;link.download=slug(packName)+(edition==='bedrock'?'.mcpack':'.zip');link.click();
+   setTimeout(()=>URL.revokeObjectURL(url),1500);
+   setNotice('Exported '+count+' edited texture file'+(count===1?'':'s')+' for '+(edition==='java'?'Java ':'Bedrock ')+selectedVersion+'.');
+  }catch(error){
+   setNotice('Pack export failed: '+(error?.message||'unknown error')+'. Your edits are still saved in the editor.');
+  }finally{setExporting(false)}
+ }
  function ResourcePackFormat(){return parseInt(library?.packFormat,10)||legacyJavaPackFormat(minecraftVersion)}
  function saveCurrentProject(){
   if(versionLoading){setNotice('Finish loading the selected Minecraft version before saving this project.');return null}
   if(!activeLoaded){setNotice('The selected texture is still loading. Wait for it to finish, then save again.');return null}
-  const w=widthRef.current,h=heightRef.current,px=[...pixelsRef.current],nextEdits={...editsRef.current,[keyFor(active)]:{asset:active,pixels:px,width:w,height:h,size:w}};
+  const w=widthRef.current,h=heightRef.current,px=[...pixelsRef.current],nextEdits={...normalizeTextureEdits(editsRef.current),[textureEditKeyFor(active)]:{asset:active,pixels:px,width:w,height:h,size:w,updatedAt:Date.now()}};
   editsRef.current=nextEdits;setEdits(nextEdits);
   const existing=projects.find(p=>p.name===packName);
   const project={id:existing?.id||Date.now(),name:packName,edition,minecraftVersion,description,author,selectedFaces:{...selectedFacesRef.current},edits:nextEdits};
@@ -536,7 +602,7 @@ function App(){
   while(usedNames.has(newName)){newName='New Resource Pack '+suffix;suffix++}
   const nextActive={...assetRef.current};
   const nextFaces=nextActive.path?{[selectionKeyFor(nextActive)]:nextActive.path}:{};
-  editsRef.current={};setEdits({});
+  editsRef.current={};setEdits({});thumbnailCacheRef.current.clear();
   selectedFacesRef.current=nextFaces;setSelectedFaces(nextFaces);
   assetRef.current=nextActive;
   clearAllHistory();
@@ -552,7 +618,7 @@ function App(){
  async function loadProject(p){
   const targetEdition=p.edition==='java'?'java':'bedrock',targetVersion=normalizeMinecraftVersion(targetEdition,p.minecraftVersion);
   const loaded=await activateMinecraftVersion(targetEdition,targetVersion,{preserveActive:true});if(!loaded)return;
-  clearAllHistory();editsRef.current=p.edits||{};setEdits(editsRef.current);
+  clearAllHistory();editsRef.current=normalizeTextureEdits(p.edits||{});setEdits(editsRef.current);
   const allEntries=Object.values(editsRef.current);
   const entry=allEntries.find(item=>item?.asset&&(item.asset.edition||targetEdition)===targetEdition&&assetVersion(item.asset)===targetVersion)||allEntries[0];
   const faces={...(p.selectedFaces||{})};
@@ -565,9 +631,9 @@ function App(){
   persistAutosave(editsRef.current,entry?.asset||assetRef.current);setPage('editor');
 }
  function importFile(f){if(!f||versionLoading)return;const img=new Image();img.onload=()=>{const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=false;x.drawImage(img,0,0,w,h);const d=x.getImageData(0,0,w,h).data;const next=Array.from({length:w*h},(_,i)=>rgbaHex(d[i*4],d[i*4+1],d[i*4+2],d[i*4+3]));pushHistory();widthRef.current=w;heightRef.current=h;setWidth(w);setHeight(h);setPixelsSafe(next);updateEdits(active,next,w,h);URL.revokeObjectURL(img.src)};img.onerror=()=>setNotice('Could not import that image. Try PNG or WebP.');img.src=URL.createObjectURL(f)}
- function thumbnailUrl(a){const changed=findEditForAsset(edits,a);return changed?pixelsToDataUrl(changed.pixels,changed.width||changed.size,changed.height||changed.size||changed.width||changed.size):textureImageUrl(a,edition)}
+ function thumbnailUrl(a){const key=textureEditKeyFor(a),changed=editsByTexture.get(key);if(!changed)return textureImageUrl(a,edition);const cached=thumbnailCacheRef.current.get(key);if(cached?.entry===changed)return cached.url;const url=pixelsToDataUrl(changed.pixels,changed.width||changed.size,changed.height||changed.size||changed.width||changed.size);thumbnailCacheRef.current.set(key,{entry:changed,url});return url}
  const toolsRow=(list)=>list.map(([id,label,Icon])=><button key={id} title={label} aria-label={label} className={'tool-button '+(tool===id?'selected':'')} onClick={()=>setTool(id)}><Icon/><span>{label}</span></button>);
- return <div className="app"><header><div className="brand">▦ VOXEL<span>STUDIO</span><small>MINECRAFT TEXTURE WORKSHOP</small></div><nav>{[['editor','Texture editor'],['projects','My projects'],['pixel','Pixel art']].map(([id,t])=><button key={id} className={page===id?'active':''} onClick={()=>setPage(id)}>{t}</button>)}</nav><button className="primary" onClick={exportPack} disabled={versionLoading||!activeLoaded}><Download size={15}/> {versionLoading?'Loading version…':'Export pack'}</button></header>
+ return <div className="app"><header><div className="brand">▦ VOXEL<span>STUDIO</span><small>MINECRAFT TEXTURE WORKSHOP</small></div><nav>{[['editor','Texture editor'],['projects','My projects'],['pixel','Pixel art']].map(([id,t])=><button key={id} className={page===id?'active':''} onClick={()=>setPage(id)}>{t}</button>)}</nav><button className="primary" onClick={exportPack} disabled={versionLoading||!activeLoaded||exporting}><Download size={15}/> {exporting?'Building pack…':versionLoading?'Loading version…':'Export pack'}</button></header>
  <section className="neon-banner" aria-label="Voxel Studio pixel art workshop">
   <div className="banner-copy">
    <div className="banner-kicker"><span className="live-dot"/> PIXEL WORLD LAB <span className="kicker-divider">/</span> TEXTURE WORKSHOP</div>
